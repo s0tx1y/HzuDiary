@@ -134,7 +134,7 @@ const holiday = day => S.settings.holidays ? Core.holidayOn(day) : '';
 const MOODS = [['chi-momo-smile', '행복해'], ['chi-peace', '신나'], ['chi-heart', '설레'], ['chi-hachi-calm', '평온해'], ['chi-pillow', '피곤해'], ['chi-cry', '슬퍼'], ['chi-pout', '화나'], ['chi-momo-sweat', '힘들어']];
 const moodPic = id => id ? Art.sticker(id) : '';
 function setNote(day, part) {
-  const n = { ...S.diary[day], ...part }; if (!n.text) delete n.text; if (!n.mood) delete n.mood;
+  const n = { ...S.diary[day], ...part }; for (const k in n) if (!n[k] || (typeof n[k] === 'object' && !Object.keys(n[k]).length)) delete n[k];
   if (Object.keys(n).length) S.diary[day] = n; else delete S.diary[day]; save('diary');
 }
 function moodPop(el, day) {
@@ -173,6 +173,7 @@ function renderAgenda() {
       h('button', { className: 'tick', 'aria-label': `${ev.title} 완료`, 'aria-pressed': String(done), html: I.check, onclick: () => { ev.doneDates = done ? ev.doneDates.filter(d => d !== occ) : [...(ev.doneDates || []), occ]; eventsChanged(); } }),
       h('button', { className: 'what', onclick: () => editEvent(ev, occ) }, h('b', {}, ev.title), h('span', {}, [ev.allDay ? '종일' : Core.clock(Core.startTime(ev, occ)), ev.repeat !== 'none' && REPEAT[ev.repeat], ev.memo].filter(Boolean).join(' · ').slice(0, 40))))))
       : h('p', { className: 'empty' }, `${S.settings.name ? Core.call(S.settings.name) + ', ' : ''}일정이 없어요. 날짜를 두 번 누르면 바로 추가할 수 있어요.`), noteBox(View.day));
+  Planner.render();
 }
 function go(year, month, day) {
   const d = new Date(year, month, 1), dir = (d.getFullYear() - View.year) * 12 + d.getMonth() - View.month;

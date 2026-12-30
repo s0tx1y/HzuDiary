@@ -4,11 +4,12 @@
 <body>
 <header id="bar">
   <div class="grp"><button class="ic" id="prev" aria-label="이전 달"></button><button id="month" aria-haspopup="dialog"></button><button class="ic" id="next" aria-label="다음 달"></button><button class="txt" id="today">오늘</button></div>
+  <div id="views" class="seg" role="group" aria-label="화면"></div>
   <div class="grp"><button class="pill" id="deco" aria-pressed="false"></button><button class="ic" id="gear" aria-label="설정"></button><button class="ic main" id="add" aria-label="일정 추가"></button></div>
 </header>
-<main><section id="stage"><div id="page"></div></section><aside id="drawer" aria-label="꾸미기"></aside></main>
+<main><section id="stage"><div id="page"></div></section><section id="planner" aria-label="하루와 습관" hidden></section><aside id="drawer" aria-label="꾸미기"></aside></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="e"/><feFlood flood-color="#fff"/><feComposite in2="e" operator="in" result="w"/><feDropShadow in="w" dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".2" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 <div id="layer"></div><div id="toast" role="status"></div>
 <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg" multiple hidden>
-<script src="core.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="ui.js"></script><script src="calendar.js"></script><script src="decor.js"></script><script src="settings.js"></script><script src="guide.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="ui.js"></script><script src="calendar.js"></script><script src="decor.js"></script><script src="planner.js"></script><script src="settings.js"></script><script src="guide.js"></script><script src="app.js"></script>
 </body></html>

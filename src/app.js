@@ -3,7 +3,7 @@ api.onToast(toast);
   S = await api.load(); S.settings = { ...Core.DEFAULTS, ...S.settings }; syncIcon();
   const now = new Date(); View.year = now.getFullYear(); View.month = now.getMonth();
   $('#prev').innerHTML = I.left; $('#next').innerHTML = I.right; $('#gear').innerHTML = I.gear; $('#add').innerHTML = I.plus; $('#deco').innerHTML = I.brush + '꾸미기';
-  $('#prev').onclick = () => go(View.year, View.month - 1); $('#next').onclick = () => go(View.year, View.month + 1);
+  $('#prev').onclick = () => Planner.step(-1); $('#next').onclick = () => Planner.step(1); Planner.init();
   const goToday = () => goDay(Core.ymd(new Date()));
   $('#today').onclick = goToday; $('#month').onclick = pickMonth; $('#add').onclick = () => editEvent(null, View.day);
   $('#gear').onclick = openSettings; $('#deco').onclick = () => Decor.toggleMode();
@@ -18,7 +18,7 @@ api.onToast(toast);
     if (Decor.key(e)) { e.preventDefault(); return; }
     if (e.target.closest('input,textarea,select,[contenteditable]')) return;
     if (e.ctrlKey && e.code === 'KeyN') { e.preventDefault(); editEvent(null, View.day); }
-    else if (e.key === 'PageUp') go(View.year, View.month - 1); else if (e.key === 'PageDown') go(View.year, View.month + 1); else if (e.code === 'KeyT' && !e.ctrlKey) goToday();
+    else if (e.key === 'PageUp') Planner.step(-1); else if (e.key === 'PageDown') Planner.step(1); else if (e.code === 'KeyT' && !e.ctrlKey) goToday();
   });
   api.onSettings(s => { if (S.settings.anim !== s.anim) document.body.classList.toggle('still', !s.anim); Object.assign(S.settings, { pet: s.pet, sound: s.sound, anim: s.anim }); });
   api.onNewEvent(() => { if (!sheets.length && !Guide.active) editEvent(null, Core.ymd(new Date())); });

@@ -248,6 +248,7 @@ const Decor = (() => {
     });
     addEventListener('blur', () => { clipFresh = false; }); // 다른 앱에서 새로 복사했을 수 있다
     addEventListener('paste', e => {
+      if (Planner.view() !== 'cal') return;
       if (!document.body.classList.contains('deco') || editing || e.target.closest?.('input,textarea')) return;
       const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
       if (files.length && !clipFresh) { e.preventDefault(); importFiles(files); } else if (clip) { e.preventDefault(); dup(clip); }
