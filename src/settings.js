@@ -18,7 +18,7 @@ async function ownIcon(file) {
   try { const im = new Image(); im.src = url; await im.decode(); S.settings.iconImg = square(im); setIconTo('mine'); return true; } catch { toast('이 이미지는 열 수 없어요. PNG나 JPG를 골라주세요'); return false; } finally { URL.revokeObjectURL(url); }
 }
 function setIconTo(k) { setS('icon', k); syncIcon(); }
-async function backup() { const r = await api.backup(); if (r) toast(r.error || '백업 파일을 저장했어요'); }
+async function backup() { const r = await api.backup(); backup.count = (backup.count || 0) + 1; if (r) toast(r.error || '백업 파일을 저장했어요'); } // count: 튜토리얼이 저장 창이 닫힌 것을 안다
 async function restore() {
   const r = await api.openBackup(); if (!r) return; if (r.error) { toast(r.error); return; }
   const at = new Date(r.at);

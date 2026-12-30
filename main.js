@@ -84,10 +84,11 @@ function lockDown(w) {
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.webContents.on('will-navigate', e => e.preventDefault());
 }
+const CLEAR = '#00000000'; // 창 버튼 뒤를 비워 두면 설정창이 열려 화면이 어두워질 때 함께 어두워진다
 function createMain(show) {
   win = new BrowserWindow({
     width: 1340, height: 900, minWidth: 940, minHeight: 640, show: false, backgroundColor: '#f2f2f7', icon: iconFile(), title: '혜주어리',
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#f2f2f7', symbolColor: '#3a3a3c', height: 52 }, webPreferences: prefs
+    titleBarStyle: 'hidden', titleBarOverlay: { color: CLEAR, symbolColor: '#3a3a3c', height: 52 }, webPreferences: prefs
   });
   lockDown(win); win.setMenu(null);
   win.loadFile('src/index.html');
@@ -285,7 +286,7 @@ ipcMain.handle('sticker:add', (_e, name, bytes) => {
 });
 const safeFile = f => /^[0-9a-f-]{36}\.\w{3,4}$/.test(f);
 ipcMain.on('sticker:remove', (_e, f) => { if (safeFile(f)) fs.rm(path.join(STICKERS, f), { force: true }, () => {}); });
-ipcMain.on('win:titlebar', (_e, color, symbolColor) => { try { win.setTitleBarOverlay({ color, symbolColor, height: 52 }); } catch {} });
+ipcMain.on('win:titlebar', (_e, symbolColor) => { try { win.setTitleBarOverlay({ color: CLEAR, symbolColor, height: 52 }); } catch {} });
 ipcMain.on('icon:set', (_e, url) => setIcon(url));
 ipcMain.on('pet:ready', () => { petReady = true; showPet(); waiting.forEach(m => pet.webContents.send('say', m)); waiting = []; });
 ipcMain.on('pet:hit', (_e, hit) => { if (hit) stopWalk(); if (!drag) pet.setIgnoreMouseEvents(!hit, { forward: true }); });

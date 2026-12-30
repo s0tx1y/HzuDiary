@@ -29,7 +29,7 @@ function applyTheme() {
   st.setProperty('--on', onColor(t.accent)); st.setProperty('--group', t.dark ? '#1b1c28' : '#f2f2f7'); st.setProperty('--paperish', t.dark ? '#4a4d68' : '#ffffff');
   st.setProperty('--cal', `"${s.font.replace(/["\\]/g, '')}"`); st.setProperty('--ts', s.textSize);
   document.body.classList.toggle('dark', !!t.dark); document.body.classList.toggle('still', !s.anim);
-  api.titlebar(t.chrome, t.fg);
+  api.titlebar(t.fg);
 }
 /** 화면 비율 설정에 맞춰 페이지 폭을 정하고, 남는 공간에 꼭 맞게 확대·축소 */
 function layout() {

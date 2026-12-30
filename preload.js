@@ -12,7 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   setIcon: png => ipcRenderer.send('icon:set', png),
   say: (text, mood) => ipcRenderer.send('pet:say', text, mood),
   testAlert: () => ipcRenderer.send('pet:test'),
-  titlebar: (color, symbol) => ipcRenderer.send('win:titlebar', color, symbol),
+  titlebar: symbol => ipcRenderer.send('win:titlebar', symbol),
   onSettings: fn => on('settings', fn),
   onNewEvent: fn => on('new-event', fn),
   onOpenDay: fn => on('open-day', fn),

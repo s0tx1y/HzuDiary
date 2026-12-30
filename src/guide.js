@@ -25,7 +25,7 @@ const Guide = (() => {
       return [input, b('이렇게 불러줘', ok, true)];
     });
     const sure = () => line(`${Core.call(name)}! 이렇게 부르면 될까요?`, () => [b('다시 적을래', ask), b('응, 좋아!', () => { S.settings.name = name; save('settings'); renderAgenda(); offer(); }, true)]);
-    const offer = () => line(`반가워요, ${Core.call(name)}! 사용법을 직접 해보면서 배워볼까요? 1분이면 충분해요.`, () => [b('나중에 할래', () => done(false)), b('해볼래!', () => done(true), true)]);
+    const offer = () => line(`반가워요, ${Core.call(name)}! 사용법을 직접 해보면서 배워볼까요? 2분이면 충분해요.`, () => [b('나중에 할래', () => done(false)), b('해볼래!', () => done(true), true)]);
     function done(go) {
       clearInterval(timer); root.remove(); G.active = false; S.settings.onboarded = true; save('settings');
       if (go) tutorial(); else { api.say(`${Core.call(name)}, 잘 부탁해요!\n튜토리얼은 설정에서 다시 볼 수 있어요`); }
@@ -39,6 +39,7 @@ const Guide = (() => {
     sheets.slice().reverse().forEach(c => c()); if (document.body.classList.contains('deco')) Decor.toggleMode(false); goDay(Core.ymd(new Date()));
     const evs = new Set(S.events.map(e => e.id)), ids = () => Object.values(S.decor).flat().map(o => o.id), had = new Set(ids());
     const newEv = () => S.events.find(e => !evs.has(e.id)), newObj = () => Object.values(S.decor).flat().find(o => !had.has(o.id));
+    const today = Core.ymd(new Date()), note = S.diary[today] && { ...S.diary[today] }, line = () => $('.note textarea');
     let i = -1, mark, typed = 0, clicked = false, timer, raf, pos;
     const count = () => ids().filter(x => !had.has(x)).length;
     const STEPS = [
@@ -52,8 +53,13 @@ const Guide = (() => {
       { at: () => $(`.obj[data-id="${newObj()?.id}"]`), allow: '#page', pad: 34, t: '스티커를 잡고 끌어서 옮겨보세요. 모서리 점은 크기, 위쪽 점은 회전이에요.', init: () => { const o = newObj(); mark = o.x + '|' + o.y + '|' + o.w + '|' + o.rot; }, ok: () => { const o = newObj(); return !pos && o && mark !== o.x + '|' + o.y + '|' + o.w + '|' + o.rot; }, wait: 500 },
       { at: () => $('#drawer .seg'), t: '글씨, 마스킹 테이프, 내 이미지 스티커도 여기 있어요. ‘글씨’를 눌러 구경해 보세요.', ok: () => $('#drawer .scroll')?.dataset.tab === 'text', wait: 900 },
       { at: () => $('#drawer .top .txt'), t: '다 꾸몄으면 ‘완료’를 눌러 달력으로 돌아가요.', ok: () => !document.body.classList.contains('deco') },
-      { at: () => $('#gear'), t: '마지막이에요! 설정을 열어보세요. 테마, 글꼴, 소리, 이름을 바꿀 수 있어요.', ok: () => sheets.length },
-      { at: () => $('#try-alert'), t: '‘알림 미리 보기’를 눌러보세요. 화면 구석에서 제가 어떻게 알려드리는지 보여드릴게요.', ok: () => clicked, wait: 1600 }
+      { at: () => $('.note .face'), t: '하루 기록도 남겨볼까요? 동그란 ‘기분’을 눌러보세요.', ok: () => $('.pop .moods') },
+      { at: () => $('.pop .moods') || $('.note .face'), t: '오늘은 어떤 하루였나요? 하나를 고르면 달력에도 작게 붙어요.', ok: () => clicked && !$('.pop') && (S.diary[today] || {}).mood, wait: 700 },
+      { at: () => $('.note'), t: '옆에는 한 줄 일기를 적어보세요. 다 적으면 Enter를 눌러요.', init: () => { mark = line().value; line().focus(); }, ok: () => { const v = line().value; return v.trim() && (typed === 1 || (v !== mark && Date.now() - typed > 1800)); }, enter: () => line().value.trim() },
+      { at: () => $('#gear'), t: '이번엔 설정을 열어보세요. 테마, 글꼴, 소리, 이름을 바꿀 수 있어요.', ok: () => sheets.length },
+      { at: () => $('#try-alert'), t: '‘알림 미리 보기’를 눌러보세요. 화면 구석에서 제가 어떻게 알려드리는지 보여드릴게요.', ok: () => clicked, wait: 1600 },
+      { at: () => $('.icons'), t: `앱 아이콘도 고를 수 있어요. 마음에 드는 색을 눌러보세요.${S.settings.pet && S.settings.petKind === 'icon' ? ' 바탕화면에 있는 저도 함께 바뀌어요!' : ''}`, ok: () => clicked, wait: 1200 },
+      { at: () => $('#backup'), t: '마지막이에요! ‘저장’을 누르면 모든 기록을 파일 하나로 보관해요. 저장할 곳을 고르거나, 지금은 취소해도 괜찮아요.', init: () => { mark = backup.count || 0; }, ok: () => (backup.count || 0) > mark, wait: 500 }
     ];
     const hole = h('div', { className: 'hole' }), text = h('p', { 'aria-live': 'polite' }), prog = h('i'), num = h('small'), foot = h('div', { className: 'row sp' }, num, h('button', { type: 'button', className: 'txt', onclick: () => finish() }, '그만하기'));
     const card = h('div', { className: 'coach', role: 'dialog', 'aria-label': '튜토리얼' }, buddy(), h('div', { className: 'coach-in' }, text, h('div', { className: 'prog' }, prog), foot));
@@ -93,7 +99,7 @@ const Guide = (() => {
     function finish(clean) {
       cancelAnimationFrame(raf); clearTimeout(timer); GATED.forEach(n => removeEventListener(n, gate, true)); removeEventListener('pointerup', release, true); removeEventListener('keydown', keys, true); removeEventListener('input', type, true);
       root.remove(); G.active = false; sheets.slice().reverse().forEach(c => c()); if (document.body.classList.contains('deco')) Decor.toggleMode(false);
-      if (clean) { S.events = S.events.filter(e => evs.has(e.id)); for (const k in S.decor) S.decor[k] = S.decor[k].filter(o => had.has(o.id)); save('decor'); Decor.reset(); eventsChanged(); Decor.render(); }
+      if (clean) { S.events = S.events.filter(e => evs.has(e.id)); for (const k in S.decor) S.decor[k] = S.decor[k].filter(o => had.has(o.id)); if (note) S.diary[today] = note; else delete S.diary[today]; save('decor'); save('diary'); Decor.reset(); eventsChanged(); renderGrid(); renderAgenda(); Decor.render(); }
     }
     next(); place();
   }

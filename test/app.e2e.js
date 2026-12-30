@@ -3,7 +3,7 @@ const { _electron } = require('playwright-core'), assert = require('assert'), fs
 const Core = require('../src/core.js'), root = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mongle-')), out = process.argv[2];
 const read = () => JSON.parse(fs.readFileSync(path.join(dir, 'diary.json'), 'utf8')), wait = ms => new Promise(r => setTimeout(r, ms));
 const errors = []; let win, pet, app;
-const shot = async (n, p = win) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
+const shot = async (n, p = win) => { if (out) await p.screenshot({ path: path.join(out, n + '.png'), timeout: 10000 }); };
 const step = async (n, f) => { try { await f(); console.log('ok  ', n); } catch (e) { process.exitCode = 1; console.log('FAIL', n, '\n', e.message.slice(0, 600)); await shot('fail-' + n.replace(/\W+/g, '_')).catch(() => {}); await win.keyboard.press('Escape').catch(() => {}); } };
 async function launch() {
   app = await _electron.launch({ args: [root, `--user-data-dir=${dir}`], cwd: root });
@@ -26,8 +26,12 @@ async function launch() {
     await win.click('#add'); await lit('이름을 적어'); await wait(400); await shot('t2'); await win.keyboard.press('Escape'); assert.equal(await win.locator('.sheet').count(), 1); await win.keyboard.type('산책하기'); await win.keyboard.press('Enter');
     await lit('언제 알려'); await win.click('text=30분 전'); await lit('추가'); await wait(400); await shot('t4'); await win.click('.sheet header button:last-child'); await lit('동그라미'); await win.click('.tick'); await lit('꾸미기'); await win.click('#deco');
     await lit('붙여보세요'); await wait(500); await shot('t7'); await win.click('#drawer .stk button >> nth=1'); await lit('끌어서'); await wait(500); await shot('t8'); const b = await win.locator('.obj').boundingBox(); await win.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await win.mouse.down(); await win.mouse.move(b.x + 120, b.y + 130, { steps: 5 }); await win.mouse.up();
-    await lit('마스킹'); await win.click('.seg >> text=글씨'); await lit('완료'); await win.click('#drawer .top .txt'); await lit('마지막'); await win.click('#gear'); await lit('미리 보기'); await wait(500); await shot('t12'); await win.click('#try-alert'); await pet.waitForSelector('#bubble.alert'); assert.match(await pet.textContent('#bubble p'), /하늘님, /);
-    await lit('잘했어요'); await wait(300); await shot('t13'); await win.click('text=연습한 것 지우기'); await wait(400); const d = read(); assert.equal(d.events.length, 0); assert.equal(Object.values(d.decor).flat().length, 0); await pet.evaluate(() => { while (cur) next(); });
+    await lit('마스킹'); await win.click('.seg >> text=글씨'); await lit('완료'); await win.click('#drawer .top .txt'); await lit('동그란'); await wait(400); await shot('t10a'); await win.click('.note .face'); await lit('어떤 하루'); await wait(400); await shot('t10b');
+    await win.click('.coach p'); await wait(500); assert.equal(await win.locator('.pop').count(), 0); assert.match(await win.textContent('.coach p'), /어떤 하루/); await win.click('.note .face'); await win.click('.moods >> text=신나'); await lit('한 줄 일기'); await wait(400); await shot('t10c');
+    await win.keyboard.type('튜토리얼 해봤다'); await win.keyboard.press('Enter'); await lit('설정을 열어'); await wait(500); assert.deepEqual(read().diary[Core.ymd(new Date())], { mood: 'chi-peace', text: '튜토리얼 해봤다' }); await win.click('#gear'); await lit('미리 보기'); await wait(500); await shot('t12'); await win.click('#try-alert'); await pet.waitForSelector('#bubble.alert'); assert.match(await pet.textContent('#bubble p'), /하늘님, /);
+    await lit('앱 아이콘도'); await wait(500); await shot('t15'); await win.click('.icons >> text=민트'); await lit('마지막'); assert.equal(await win.evaluate(() => S.settings.icon), 'mint'); await wait(500); await shot('t16');
+    await app.evaluate(({ dialog }) => { globalThis.realSave = dialog.showSaveDialog; dialog.showSaveDialog = async () => ({ canceled: true }); }); await win.click('#backup'); await app.evaluate(({ dialog }) => { dialog.showSaveDialog = globalThis.realSave; });
+    await lit('잘했어요'); await wait(300); await shot('t13'); await win.click('text=연습한 것 지우기'); await wait(400); const d = read(); assert.equal(d.events.length, 0); assert.equal(Object.values(d.decor).flat().length, 0); assert.deepEqual(d.diary, {}); assert.equal(await win.locator('.cell .mood').count(), 0); await win.evaluate(() => setIconTo('pink')); await pet.evaluate(() => { while (cur) next(); });
   });
   await step('사계절 자동 테마', async () => {
     const seen = await win.evaluate(() => Array.from({ length: 12 }, (_, m) => { go(2027, m); const t = theme(); return { snow: 'winter', petal: 'spring', bubble: 'ocean', leaf: 'autumn' }[t.bits]; }));

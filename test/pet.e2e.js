@@ -3,7 +3,7 @@ const { _electron } = require('playwright-core'), assert = require('assert'), fs
 const Core = require('../src/core.js'), root = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mongle-')), out = process.argv[2];
 const read = () => JSON.parse(fs.readFileSync(path.join(dir, 'diary.json'), 'utf8')), wait = ms => new Promise(r => setTimeout(r, ms));
 const errors = []; let win, pet, app;
-const shot = async (n, p = win) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
+const shot = async (n, p = win) => { if (out) await p.screenshot({ path: path.join(out, n + '.png'), timeout: 10000 }); };
 const step = async (n, f) => { try { await f(); console.log('ok  ', n); } catch (e) { process.exitCode = 1; console.log('FAIL', n, '\n', e.message.slice(0, 600)); await shot('fail-' + n.replace(/\W+/g, '_')).catch(() => {}); await win.keyboard.press('Escape').catch(() => {}); } };
 async function launch() {
   app = await _electron.launch({ args: [root, `--user-data-dir=${dir}`], cwd: root });
