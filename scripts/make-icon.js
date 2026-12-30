@@ -10,11 +10,12 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(__dirname, '../build/icon.png'), Buffer.from(url.split(',')[1], 'base64')); 
   // 설치 창 배경: 화면 배율마다 한 장씩 그려 글자가 흐려지지 않게 한다
   await w.loadFile(path.join(__dirname, 'setup.html'));
-  for (const z of [100, 125, 150, 200]) {
-    const px = Buffer.from(await w.webContents.executeJavaScript('draw(' + z / 100 + ')'), 'base64'), W = 440 * z / 100, H = 460 * z / 100, line = Math.ceil(W * 3 / 4) * 4, out = Buffer.alloc(54 + line * H);
+  const JOBS = { setup: [440, 460, 'draw(Z)'], where: [440, 460, 'draw(Z, true)'], change: [90, 44, 'button(Z, "바꾸기", 90, 44, "#f8dcda", "#8a5a56")'], cancel: [114, 50, 'button(Z, "취소", 114, 50, "#f8dcda", "#8a5a56")'], install: [260, 50, 'button(Z, "설치하기", 260, 50, "#f78fa7", "#ffffff")'] };
+  for (const z of [100, 125, 150, 200]) for (const [name, [w0, h0, js]] of Object.entries(JOBS)) {
+    const px = Buffer.from(await w.webContents.executeJavaScript(js.replace('Z', z / 100)), 'base64'), W = Math.floor(w0 * z / 100), H = Math.floor(h0 * z / 100), line = Math.ceil(W * 3 / 4) * 4, out = Buffer.alloc(54 + line * H);
     out.write('BM'); out.writeUInt32LE(out.length, 2); out.writeUInt32LE(54, 10); out.writeUInt32LE(40, 14); out.writeInt32LE(W, 18); out.writeInt32LE(H, 22); out.writeUInt16LE(1, 26); out.writeUInt16LE(24, 28); out.writeUInt32LE(line * H, 34);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = (y * W + x) * 4, d = 54 + (H - 1 - y) * line + x * 3; out[d] = px[s + 2]; out[d + 1] = px[s + 1]; out[d + 2] = px[s]; }
-    fs.writeFileSync(path.join(__dirname, '../build/setup-' + z + '.bmp'), out);
+    fs.writeFileSync(path.join(__dirname, '../build/' + name + '-' + z + '.bmp'), out);
   }
   app.quit();
 });

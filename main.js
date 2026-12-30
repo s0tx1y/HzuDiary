@@ -314,6 +314,8 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(p === 'local-fonts'));
   session.defaultSession.setPermissionCheckHandler((_w, p) => p === 'local-fonts');
   createMain(!process.argv.includes('--hidden')); createPet(); createMenu();
+  // 다른 폴더에 다시 설치했을 수 있으니 자동 실행 경로를 지금 위치로 맞춘다
+  if (app.isPackaged && store.settings.autoStart && !app.commandLine.hasSwitch('user-data-dir')) app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] });
   tray = new Tray(trayImage());
   tray.setToolTip('혜주어리'); tray.on('click', () => openMain()); tray.on('right-click', openMenu);
   setTimeout(() => { if (store.settings.greet && store.settings.onboarded && !Core.inQuiet(store.settings.quiet, Date.now())) greet(); tick(); }, 3500);

@@ -1,15 +1,26 @@
 <!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../src/fonts/fonts.css"><p style="font-family:Pretendard;font-weight:500">혜주어리 다이어리를 준비하고 있어요 잠시만 기다려주세요</p>
 <script src="../src/art.js"></script><script>
-async function draw(z) {
-  const t = '혜주어리', s = '포근한 다이어리를 준비하고 있어요'; await Promise.all([document.fonts.load('700 34px Pretendard', t), document.fonts.load('500 15px Pretendard', s)]);
-  const c = document.createElement('canvas'); c.width = 440 * z; c.height = 460 * z; const g = c.getContext('2d'); g.scale(z, z);
+const F = (w, px) => w + ' ' + px + 'px Pretendard';
+const ready = () => Promise.all([[700, 32], [600, 15], [500, 15]].map(([w, p]) => document.fonts.load(F(w, p), '혜주어리 다이어리를 어디에 설치할까요 바꾸기 취소')));
+const raw = (g, c) => { const d = g.getImageData(0, 0, c.width, c.height).data; let b = ''; for (let i = 0; i < d.length; i += 32768) b += String.fromCharCode(...d.subarray(i, i + 32768)); return btoa(b); };
+function board(z, w, h) { const c = document.createElement('canvas'); c.width = Math.floor(w * z); c.height = Math.floor(h * z); const g = c.getContext('2d'); g.scale(z, z); g.fillStyle = '#fdf0ef'; g.fillRect(0, 0, w, h); return [c, g]; }
+/** 설치 창 배경. where: 설치 위치를 고르는 첫 화면 */
+async function draw(z, where) {
+  await ready(); const [c, g] = board(z, 440, 460);
   const img = (svg, x, y, w, h) => new Promise(r => { const i = new Image(); i.onload = () => { g.drawImage(i, x, y, w, h); r(); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg', '<svg width="' + w * 2 + '" height="' + h * 2 + '"').replace(/ width="440" height="48"| width="440" height="70"/, '')  .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/(xmlns="[^"]+")(.*?) xmlns="[^"]+"/, '$1$2')); });
-  g.fillStyle = '#fdf0ef'; g.fillRect(0, 0, 440, 460);
+  const text = (t, y, font, color) => { g.textAlign = 'center'; g.font = font; g.fillStyle = color; g.fillText(t, 220, y); };
   await img(Art.awning(440, '#f9c4c4', '#fffaf0'), 0, 0, 440, 48); await img(Art.torn(440, '#f9d3d3'), 0, 404, 440, 70);
   for (const [x, y, r] of [[60, 110, 5], [104, 178, 3.5], [48, 236, 4], [372, 96, 4], [398, 170, 5], [344, 226, 3.5]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#eebdbb'; g.lineWidth = 1.5; g.stroke(); }
-  g.fillStyle = '#e8b9b740'; g.beginPath(); g.ellipse(220, 249, 54, 7, 0, 0, 7); g.fill();
-  await img(Art.pet('rabbit'), 132, 78, 176, 173);
-  g.textAlign = 'center'; g.fillStyle = '#54403c'; g.font = '700 32px Pretendard'; g.fillText(t, 220, 306); g.fillStyle = '#a08681'; g.font = '500 14.5px Pretendard'; g.fillText(s, 220, 334);
-  const d = g.getImageData(0, 0, c.width, c.height).data; let b = ''; for (let i = 0; i < d.length; i += 32768) b += String.fromCharCode(...d.subarray(i, i + 32768)); return btoa(b);
+  const k = where ? .68 : 1, cy = where ? 124 : 164; g.fillStyle = '#e8b9b740'; g.beginPath(); g.ellipse(220, cy + 77 * k, 58 * k, 7 * k, 0, 0, 7); g.fill();
+  await img(Art.appIcon('pink'), 220 - 84 * k, cy - 84 * k, 168 * k, 168 * k);
+  if (!where) { text('혜주어리', 306, F(700, 32), '#54403c'); text('포근한 다이어리를 준비하고 있어요', 334, F(500, 14.5), '#a08681'); return raw(g, c); }
+  text('혜주어리', 222, F(700, 27), '#54403c'); text('어디에 설치할까요?', 250, F(500, 14.5), '#a08681');
+  g.beginPath(); g.roundRect(36, 270, 276, 38, 12); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#f3cfcd'; g.lineWidth = 1.2; g.stroke();
+  text('고른 위치 안에 ‘혜주어리’ 폴더를 만들어요', 331, F(500, 12.5), '#a08681'); return raw(g, c);
+}
+/** 단추 그림: 가장자리 3px은 비워 둔다 (Windows가 그리는 단추 테두리를 잘라내는 자리) */
+async function button(z, label, w, h, bg, fg) {
+  await ready(); const [c, g] = board(z, w, h); g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 12); g.fillStyle = bg; g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = F(600, 14.5); g.fillStyle = fg; g.fillText(label, w / 2, h / 2 + 1); return raw(g, c);
 }
 </script>
