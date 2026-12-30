@@ -171,6 +171,11 @@ async function launch() {
     await app.close(); await launch(); assert.equal(await win.locator('.obj').count(), 5); assert(await win.evaluate(() => document.body.classList.contains('dark')));
     await win.evaluate(() => { S.settings.anim = true; setS('theme', 'winter', 'page'); }); for (const t of ['blossom', 'ocean', 'autumn', 'lavender', 'mono']) { await win.evaluate(x => setS('theme', x, 'page'), t); await wait(120); await shot('t-' + t); }
   });
+  await step('펫이 걷는 중에 종료해도 오류가 없음', async () => {
+    const log = path.join(dir, 'main-error.txt'); await win.evaluate(() => setS('petWalk', false)); await pet.waitForFunction(() => !document.body.classList.contains('up'), null, { timeout: 13000 });
+    await app.evaluate((_e, log) => { const fs = process.getBuiltinModule('fs'); process.on('uncaughtException', e => fs.appendFileSync(log, e.stack + '\n')); }, log);
+    await pet.evaluate(() => { queue = []; while (cur) next(); api.menuDo('walk'); }); await pet.waitForSelector('body.walk', { state: 'attached', timeout: 4000 }); await wait(300); await app.close(); await wait(300); assert(!fs.existsSync(log), fs.existsSync(log) && fs.readFileSync(log, 'utf8'));
+  });
   if (errors.length) { process.exitCode = 1; console.log('콘솔 오류:', [...new Set(errors)]); }
   await app.close().catch(() => {}); fs.rmSync(dir, { recursive: true, force: true });
 })().catch(e => { console.log(e); process.exit(1); });

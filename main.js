@@ -74,13 +74,14 @@ function openMain(ch, ...args) {
 }
 
 /* ───────── 데스크탑 펫 ───────── */
+const gone = () => quitting || !pet || pet.isDestroyed(); // 종료하는 동안에는 창이 먼저 사라지므로 타이머가 건드리지 않게 한다
 const petDims = () => { const k = store.settings.petSize; return { width: Math.round(200 + 80 * k), height: Math.round(150 + 120 * k) }; };
 function clampPet(x, y) {
   const { width, height } = petDims(), a = screen.getDisplayNearestPoint({ x: Math.round(x + width / 2), y: Math.round(y + height / 2) }).workArea;
   return { x: Math.round(Math.min(Math.max(x, a.x), a.x + a.width - width)), y: Math.round(Math.min(Math.max(y, a.y), a.y + a.height - height)), width, height };
 }
 // 배율이 100%가 아닌 화면에서 창 크기가 조금씩 변하지 않도록 늘 크기까지 함께 지정한다
-const placePet = (x, y) => pet.setBounds(clampPet(x, y));
+const placePet = (x, y) => { if (!gone()) pet.setBounds(clampPet(x, y)); };
 function createPet() {
   const a = screen.getPrimaryDisplay().workArea, d = petDims(), p = store.settings.petPos || { x: a.x + a.width - d.width - 24, y: a.y + a.height - d.height };
   pet = new BrowserWindow({
@@ -94,6 +95,7 @@ function createPet() {
 }
 let petReady = false, waiting = [];
 function say(msg) {
+  if (gone()) return;
   const s = store.settings, quiet = Core.inQuiet(s.quiet, Date.now());
   const out = { ...msg, silent: quiet || msg.silent };
   if (petReady) pet.webContents.send('say', out); else waiting.push(out);
@@ -102,21 +104,22 @@ function say(msg) {
     n.on('click', () => openMain('open-day', msg.item.occ)); n.show();
   }
 }
-function showPet() { if (!petReady) return; if (store.settings.pet && (store.settings.onboarded || store.events.length)) pet.showInactive(); else pet.hide(); }
+function showPet() { if (!petReady || gone()) return; if (store.settings.pet && (store.settings.onboarded || store.events.length)) pet.showInactive(); else pet.hide(); }
 
 let drag = null, busy = false, walk = null;
 function dragPet(down) {
+  if (gone()) return;
   if (drag) { clearInterval(drag); drag = null; const b = pet.getBounds(); store.settings.petPos = { x: b.x, y: b.y }; saveSoon(); }
   if (!down) return;
   stopWalk();
   const c = screen.getCursorScreenPoint(), b = pet.getBounds(), dx = c.x - b.x, dy = c.y - b.y;
   drag = setInterval(() => { const q = screen.getCursorScreenPoint(); placePet(q.x - dx, q.y - dy); }, 16);
 }
-function stopWalk() { if (walk) { clearTimeout(walk.wait); clearInterval(walk.move); walk = null; pet.webContents.send('walk', 0); } }
+function stopWalk() { if (walk) { clearTimeout(walk.wait); clearInterval(walk.move); walk = null; if (!gone()) pet.webContents.send('walk', 0); } }
 /** 일어설 시간을 준 다음 걷고, 도착하면 앉는다. asked는 메뉴에서 시킨 산책 */
 function startWalk(asked) {
   const s = store.settings;
-  if (!s.pet || !s.anim || (!s.petWalk && !asked) || busy || drag || walk || !petReady || !pet.isVisible()) return;
+  if (gone() || !s.pet || !s.anim || (!s.petWalk && !asked) || busy || drag || walk || !petReady || !pet.isVisible()) return;
   const b = pet.getBounds(), far = 140 + Math.random() * 200, reach = d => clampPet(b.x + d * far, b.y).x;
   let dir = Math.random() < .5 ? -1 : 1; if (Math.abs(reach(dir) - b.x) < 80) dir = -dir; // 벽 앞이면 돌아선다
   const goal = reach(dir); if (Math.abs(goal - b.x) < 30) return;
@@ -127,6 +130,7 @@ function startWalk(asked) {
 /* ───────── 알림 ───────── */
 let lastNudge = Date.now(), lastDay = Core.ymd(new Date());
 function tick() {
+  if (gone()) return;
   const now = Date.now(), s = store.settings, today = Core.ymd(new Date(now));
   const due = Core.dueAlerts(store.events, now, store.fired);
   for (const d of due) { d.keys.forEach(k => { store.fired[k] = now; }); say({ kind: 'alert', item: d.item }); }
@@ -265,7 +269,7 @@ ipcMain.on('pet:test', () => say({ kind: 'alert', test: true, item: { id: 'test'
 ipcMain.on('pet:snooze', (_e, item) => { store.snoozes.push({ at: Date.now() + 10 * Core.MIN, item }); saveSoon(); });
 
 app.on('second-instance', () => win && openMain());
-app.on('before-quit', () => { quitting = true; flush(); });
+app.on('before-quit', () => { quitting = true; stopWalk(); clearInterval(drag); drag = null; flush(); });
 app.on('window-all-closed', () => {});
 app.whenReady().then(() => {
   protocol.handle('sticker', async req => {
