@@ -31,6 +31,7 @@ button:hover{filter:brightness(.96)}#ok{background:var(--accent,#e8837f);color:#
 .walk #pet{animation:tread .64s ease-in-out infinite}.walk .head{animation:nod .32s ease-in-out infinite}.walk .ear{animation:flop .32s ease-in-out infinite alternate}.walk .tail{animation:sway .5s ease-in-out infinite}
 /* 우사기: 누워 쉬다가 몸째 일어난다. 선 모습에는 늘 작은 발이 붙어 있다. 원본이 왼쪽을 보므로 오른쪽으로 갈 때 뒤집는다 */
 .usagi{transform-origin:60px 60px;transition:transform .3s ease;transform:scaleX(calc(var(--dir,-1)*-1))}.usagi>*{--dir:-1;transform-origin:60px 117px;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .13s}
+#pet svg:has(.usagi){transform:scale(1.06,.96);transform-origin:50% 100%} /* 조금 더 통통하게 */
 .usagi .stand{opacity:0;transform:scale(1.18,.6)}.usagi .lie{opacity:1}
 .up .usagi .stand{opacity:1;transform:none}.up .usagi .lie{opacity:0;transform:scale(.84,1.3)}
 .usagi .upper{transform:translateY(-5px)}.usagi .legs{opacity:1;transform:none}.usagi .sit{opacity:0}
