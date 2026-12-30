@@ -1,0 +1,32 @@
+const { contextBridge, ipcRenderer } = require('electron');
+const on = (ch, fn) => ipcRenderer.on(ch, (_e, ...a) => fn(...a));
+contextBridge.exposeInMainWorld('api', {
+  load: () => ipcRenderer.invoke('store:load'),
+  save: (key, value) => ipcRenderer.send('store:save', key, value),
+  addSticker: (name, bytes) => ipcRenderer.invoke('sticker:add', name, bytes),
+  removeSticker: file => ipcRenderer.send('sticker:remove', file),
+  backup: () => ipcRenderer.invoke('backup:save'),
+  openBackup: () => ipcRenderer.invoke('backup:open'),
+  applyBackup: () => ipcRenderer.invoke('backup:apply'),
+  onToast: fn => on('toast', fn),
+  say: (text, mood) => ipcRenderer.send('pet:say', text, mood),
+  testAlert: () => ipcRenderer.send('pet:test'),
+  titlebar: (color, symbol) => ipcRenderer.send('win:titlebar', color, symbol),
+  onSettings: fn => on('settings', fn),
+  onNewEvent: fn => on('new-event', fn),
+  onOpenDay: fn => on('open-day', fn),
+  onSay: fn => on('say', fn),
+  onWalk: fn => on('walk', fn),
+  onHush: fn => on('hush', fn),
+  petReady: () => ipcRenderer.send('pet:ready'),
+  petHit: hit => ipcRenderer.send('pet:hit', hit),
+  petDrag: down => ipcRenderer.send('pet:drag', down),
+  petClick: () => ipcRenderer.send('pet:click'),
+  petOpen: day => ipcRenderer.send('pet:open', day),
+  onMenu: fn => on('menu', fn),
+  menuDo: key => ipcRenderer.send('menu:do', key),
+  menuSize: px => ipcRenderer.send('menu:size', px),
+  petMenu: () => ipcRenderer.send('pet:menu'),
+  petBusy: b => ipcRenderer.send('pet:busy', b),
+  snooze: item => ipcRenderer.send('pet:snooze', item)
+});

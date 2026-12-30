@@ -1,0 +1,41 @@
+{
+  "name": "hyejueori",
+  "productName": "혜주어리",
+  "version": "1.5.0",
+  "description": "캘린더처럼 정리하고 다이어리처럼 꾸미는 데스크탑 일정 관리 앱",
+  "author": "혜주어리",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js",
+    "test:app": "node test/app.e2e.js",
+    "icon": "electron scripts/make-icon.js",
+    "build": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.mongle.diary",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "혜주어리-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -1,0 +1,63 @@
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;overflow:hidden;user-select:none;font-family:Pretendard,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 8px 10px}
+#pet{width:var(--pet,110px);flex:none;cursor:grab;position:relative;z-index:1;transform-origin:50% 100%}
+#pet:active{cursor:grabbing}
+#pet svg{display:block;width:100%;overflow:visible}
+#shadow{width:calc(var(--pet,110px)*.6);height:8px;border-radius:50%;background:#0000001f;margin-top:-6px;flex:none}
+#bubble{max-width:100%;background:#fffffff5;border-radius:18px;padding:11px 14px;margin-bottom:12px;position:relative;box-shadow:0 3px 12px #00000026;color:#1c1c1e;transform-origin:50% 100%;animation:pop .32s cubic-bezier(.3,1.5,.6,1)}
+#bubble[hidden]{display:none}
+#bubble::after{content:'';position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:3px}
+#bubble p{font-size:13.5px;line-height:1.45;font-weight:500;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;text-align:center;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:none;gap:6px;margin-top:9px;position:relative;z-index:1}
+.alert .acts{display:flex}
+button{flex:1;border:0;border-radius:10px;padding:7px 8px;font:600 12.5px Pretendard;background:#f2f2f7;color:#3a3a3c;cursor:pointer;white-space:nowrap}
+button:hover{filter:brightness(.96)}#ok{background:var(--accent,#e8837f);color:#fff}
+.body{transform-origin:60px 114px;animation:breathe 3.2s ease-in-out infinite}
+.head{transform-origin:60px 70px;animation:bob 3.2s ease-in-out infinite}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.wear{transform-origin:60px 80px;animation:bob 3.2s ease-in-out infinite}.ear{transform-box:fill-box;transform-origin:60% 100%;animation:twitch 6.5s ease-in-out infinite}
+.arm{transform-origin:82px 86px}.tail{transform-origin:84px 104px;animation:sway 2.4s ease-in-out infinite}
+.hop #pet{animation:hop .55s ease 2}.hop .arm,.alerting .arm{animation:wave .4s ease-in-out infinite alternate}
+.alerting #pet{animation:hop .6s ease 3}
+.upper,.face,.legs,.sit{transition:transform .42s cubic-bezier(.3,1.45,.5,1),opacity .16s}
+.upper{transform-origin:60px 114px}.legs{opacity:0;transform:scaleY(.2);transform-origin:60px 114px}.sit{transform-origin:60px 114px}
+.leg{transform-origin:60px 94px}.leg.l{transform-origin:49px 94px}.leg.r{transform-origin:71px 94px}.arm2{transform-origin:38px 86px}
+.up .upper{transform:translateY(-13px) scale(.95,1.03)}.up .legs{opacity:1;transform:none}.up .sit{opacity:0;transform:scaleY(.4)}
+.up .face{transform:translateX(calc(var(--dir,1)*6px))}
+.up .body,.up .head{animation:none}
+.walk .leg.l{animation:step .64s linear infinite}.walk .leg.r{animation:step .64s linear -.32s infinite}
+.walk .arm{animation:swing .64s ease-in-out infinite alternate-reverse;animation-duration:.32s}.walk .arm2{animation:swing .32s ease-in-out infinite alternate}
+.walk #pet{animation:tread .64s ease-in-out infinite}.walk .head{animation:nod .32s ease-in-out infinite}.walk .ear{animation:flop .32s ease-in-out infinite alternate}.walk .tail{animation:sway .5s ease-in-out infinite}
+/* 우사기: 누워 쉬다가 몸째 일어난다. 선 모습에는 늘 작은 발이 붙어 있다. 원본이 왼쪽을 보므로 오른쪽으로 갈 때 뒤집는다 */
+.usagi{transform-origin:60px 60px;transition:transform .3s ease;transform:scaleX(calc(var(--dir,-1)*-1))}.usagi>*{--dir:-1;transform-origin:60px 117px;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .13s}
+.usagi .stand{opacity:0;transform:scale(1.18,.6)}.usagi .lie{opacity:1}
+.up .usagi .stand{opacity:1;transform:none}.up .usagi .lie{opacity:0;transform:scale(.84,1.3)}
+.usagi .upper{transform:translateY(-5px)}.usagi .legs{opacity:1;transform:none}.usagi .sit{opacity:0}
+.up .usagi .upper{transform:translateY(-5px)}.up .usagi .face{transform:translateX(-4.5px)}
+.usagi .arm{transform-origin:87px 93px}.usagi .arm2{transform-origin:33px 87px}.usagi .ear{animation-name:twitch2}.walk .usagi .ear{animation-name:flop2}
+.usagi .leg.l{transform-origin:54px 103px}.usagi .leg.r{transform-origin:73px 103px}
+.walk .usagi .legs,.walk .usagi .arm,.walk .usagi .arm2{opacity:0;transition:none}.walk .usagi .stride,.walk .usagi .paws{opacity:1}
+.walk .usagi .upper{animation:toddle .64s ease-in-out infinite}
+.usagi .st{transform-origin:63px 101px}.walk .usagi .st{animation:stride .64s linear infinite}.walk .usagi .st.b{animation-delay:-.32s}
+.usagi .pw{transform-origin:74px 90px}.usagi .pw.f{transform-origin:45px 91px}.walk .usagi .pw{animation:paw .32s ease-in-out infinite alternate}
+.walk .usagi .dust{animation:dust .32s linear infinite}
+body:has(.usagi):not(.up) #bubble{margin-bottom:-10px}
+@keyframes stride{0%{transform:rotate(24deg)}50%{transform:translateX(3px) rotate(-26deg)}66%{transform:translate(5px,-4px) rotate(-44deg)}84%{transform:translate(0,-5px) rotate(6deg)}100%{transform:rotate(24deg)}}
+@keyframes paw{from{transform:translateX(-3.500px) rotate(-9deg)}to{transform:translateX(3.500px) rotate(9deg)}}@keyframes dust{0%{opacity:0;transform:translateX(-4px)}40%{opacity:.8}100%{opacity:0;transform:translateX(5px)}}
+@keyframes toddle{0%,50%,100%{transform:translateY(-5px)}25%{transform:translateY(-7.5px) rotate(-2.4deg)}75%{transform:translateY(-7.5px) rotate(1.6deg)}}
+@keyframes twitch2{0%,88%,96%,100%{transform:none}91%{transform:rotate(-4deg)}94%{transform:rotate(3deg)}}@keyframes flop2{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+.sleep .eyes{animation:none;transform:scaleY(.12)}.sleep .body,.sleep .head{animation-duration:5s}
+.still *,.still{animation:none!important;transition:none!important}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}
+@keyframes bob{50%{transform:translateY(2px) rotate(-1.2deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes twitch{0%,88%,96%,100%{transform:none}91%{transform:rotate(-9deg)}94%{transform:rotate(4deg)}}
+@keyframes sway{50%{transform:rotate(9deg)}}
+@keyframes hop{0%,100%{transform:none}20%{transform:scale(1.06,.92)}55%{transform:translateY(-16px) scale(.97,1.04)}}
+@keyframes wave{to{transform:rotate(-26deg)}}
+@keyframes step{0%{transform:rotate(calc(var(--dir,1)*-20deg))}50%{transform:rotate(calc(var(--dir,1)*20deg))}75%{transform:translateY(-6px) rotate(0)}100%{transform:rotate(calc(var(--dir,1)*-20deg))}}
+@keyframes swing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes tread{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-3px) rotate(-2.2deg)}75%{transform:translateY(-3px) rotate(2.2deg)}}
+@keyframes nod{50%{transform:translateY(1.5px)}}@keyframes flop{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}

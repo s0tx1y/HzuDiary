@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../src/fonts/fonts.css"><p style="font-family:Pretendard;font-weight:500">혜주어리 다이어리를 준비하고 있어요 잠시만 기다려주세요</p>
+<script src="../src/art.js"></script><script>
+async function draw(z) {
+  const t = '혜주어리', s = '포근한 다이어리를 준비하고 있어요'; await Promise.all([document.fonts.load('700 34px Pretendard', t), document.fonts.load('500 15px Pretendard', s)]);
+  const c = document.createElement('canvas'); c.width = 440 * z; c.height = 460 * z; const g = c.getContext('2d'); g.scale(z, z);
+  const img = (svg, x, y, w, h) => new Promise(r => { const i = new Image(); i.onload = () => { g.drawImage(i, x, y, w, h); r(); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg', '<svg width="' + w * 2 + '" height="' + h * 2 + '"').replace(/ width="440" height="48"| width="440" height="70"/, '')  .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/(xmlns="[^"]+")(.*?) xmlns="[^"]+"/, '$1$2')); });
+  g.fillStyle = '#fdf0ef'; g.fillRect(0, 0, 440, 460);
+  await img(Art.awning(440, '#f9c4c4', '#fffaf0'), 0, 0, 440, 48); await img(Art.torn(440, '#f9d3d3'), 0, 404, 440, 70);
+  for (const [x, y, r] of [[60, 110, 5], [104, 178, 3.5], [48, 236, 4], [372, 96, 4], [398, 170, 5], [344, 226, 3.5]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#eebdbb'; g.lineWidth = 1.5; g.stroke(); }
+  g.fillStyle = '#e8b9b740'; g.beginPath(); g.ellipse(220, 249, 54, 7, 0, 0, 7); g.fill();
+  await img(Art.pet('rabbit'), 132, 78, 176, 173);
+  g.textAlign = 'center'; g.fillStyle = '#54403c'; g.font = '700 32px Pretendard'; g.fillText(t, 220, 306); g.fillStyle = '#a08681'; g.font = '500 14.5px Pretendard'; g.fillText(s, 220, 334);
+  const d = g.getImageData(0, 0, c.width, c.height).data; let b = ''; for (let i = 0; i < d.length; i += 32768) b += String.fromCharCode(...d.subarray(i, i + 32768)); return btoa(b);
+}
+</script>
