@@ -1,14 +1,14 @@
 {
   "name": "hyejueori",
   "productName": "혜주어리",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "캘린더처럼 정리하고 다이어리처럼 꾸미는 데스크탑 일정 관리 앱",
   "author": "혜주어리",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test test/core.test.js",
-    "test:app": "node test/app.e2e.js",
+    "test:app": "node test/app.e2e.js && node test/pet.e2e.js",
     "icon": "electron scripts/make-icon.js",
     "build": "electron-builder --win nsis"
   },

@@ -1,13 +1,15 @@
 /* 첫 만남(이름 묻기)과 직접 해보는 튜토리얼 */
 const Guide = (() => {
   const G = { active: false, welcome, tutorial };
-  const buddy = () => h('div', { className: 'buddy', html: Art.pet(S.settings.petKind) });
+  const buddy = () => h('div', { className: 'buddy', html: Art.pet(S.settings.petKind, S.settings) });
+
+  const who = () => ({ icon: '혜주어리', usagi: '우사기' })[S.settings.petKind] || '몽글이';
 
   /* ── 첫 만남: 게임 대화창처럼 한 글자씩 말한다 ── */
   function welcome() {
     G.active = true; let timer, name = S.settings.name;
     const text = h('p', { 'aria-live': 'polite' }), acts = h('div', { className: 'say-acts' }), pal = buddy();
-    const box = h('div', { className: 'say-box' }, h('span', { className: 'say-name' }, S.settings.petKind === 'usagi' ? '우사기' : '몽글이'), text, acts);
+    const box = h('div', { className: 'say-box' }, h('span', { className: 'say-name' }, who()), text, acts);
     const root = h('div', { id: 'welcome', role: 'dialog', 'aria-modal': 'true', 'aria-label': '첫 만남' }, h('div', { className: 'floor', html: Art.torn(1600, theme().bottom) }), pal, box); document.body.append(root);
     function line(msg, build) {
       clearInterval(timer); acts.replaceChildren(); let i = 0; const chars = [...msg]; pal.classList.add('talk');
@@ -16,7 +18,7 @@ const Guide = (() => {
       text.textContent = ''; timer = setInterval(() => { text.textContent += chars[i++]; if (i >= chars.length) end(); }, 38); box.onclick = end; // 누르면 바로 다 보여준다
     }
     const b = (t, fn, pri) => h('button', { type: 'button', className: `btn${pri ? ' pri' : ''}`, onclick: e => { e.stopPropagation(); fn(); } }, t);
-    const hello = () => line(`안녕하세요! 저는 ${S.settings.petKind === 'usagi' ? '우사기' : '몽글이'}예요. 앞으로 일정을 잊지 않게 옆에서 챙겨드릴게요.`, () => [b('반가워!', ask, true)]);
+    const hello = () => line(`안녕하세요! 저는 ${who()}예요. 앞으로 일정을 잊지 않게 옆에서 챙겨드릴게요.`, () => [b('반가워!', ask, true)]);
     const ask = () => line('그런데… 뭐라고 불러드릴까요?', () => {
       const input = h('input', { type: 'text', maxLength: 12, value: name, placeholder: '이름이나 별명', 'aria-label': '이름', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) ok(); } });
       const ok = () => { name = input.value.trim(); if (name) sure(); else { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); input.focus(); } };

@@ -1,6 +1,6 @@
-const { app, BrowserWindow, Tray, ipcMain, screen, protocol, session, nativeImage, Notification, powerMonitor, dialog } = require('electron');
+const { app, BrowserWindow, Tray, ipcMain, screen, protocol, session, nativeImage, Notification, powerMonitor, dialog, shell } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const Core = require('./src/core.js'), Backup = require('./src/backup.js');
+const Core = require('./src/core.js'), Backup = require('./src/backup.js'), Shortcut = require('./src/shortcut.js');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'sticker', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 app.setAppUserModelId('com.mongle.diary');
@@ -31,11 +31,14 @@ function readStore() {
 const store = readStore();
 // 1.0에서는 '겨울'이 기본값이었다. 그대로 쓰던 사람은 계절 자동으로 옮긴다
 if (!store.settings.v && store.settings.theme === 'winter') store.settings.theme = 'auto';
-store.settings = { ...Core.DEFAULTS, ...store.settings };
-// 1.2에서 눈사람 펫을 뺐다
-if (store.settings.petKind === 'snowman') store.settings.petKind = 'rabbit';
-// 1.1에서 알림음을 낮고 작게 바꾸며 기본 음량도 내렸다
-if (store.settings.v !== 3) { store.settings.volume = Math.min(store.settings.volume, Core.DEFAULTS.volume); store.settings.v = 3; }
+store.settings = migrate({ ...Core.DEFAULTS, ...store.settings });
+function migrate(s) {
+  // 1.1에서 알림음을 낮고 작게 바꾸며 기본 음량도 내렸다
+  if (!(s.v >= 3)) s.volume = Math.min(s.volume, Core.DEFAULTS.volume);
+  // 1.6에서 바탕화면 펫을 앱 아이콘으로 바꿨다. 그 뒤에 다시 고른 모양은 그대로 둔다
+  if (!(s.v >= 4)) { s.petKind = 'icon'; s.v = 4; }
+  return s;
+}
 let timer = null;
 function flush() {
   clearTimeout(timer); timer = null;
@@ -47,6 +50,34 @@ function flush() {
 }
 const saveSoon = () => { if (!timer) timer = setTimeout(flush, 300); };
 
+/* ───────── 앱 아이콘: 고른 그림을 창·트레이·알림·바로가기에 함께 쓴다 ───────── */
+const OWN = path.join(DIR, 'icon.png'), iconFile = () => store.settings.icon !== 'pink' && fs.existsSync(OWN) ? OWN : ICON;
+function trayImage() {
+  const small = nativeImage.createEmpty(), full = nativeImage.createFromPath(iconFile());
+  for (const f of [1, 1.25, 1.5, 2, 3]) small.addRepresentation({ scaleFactor: f, buffer: full.resize({ width: 16 * f, height: 16 * f, quality: 'best' }).toPNG() });
+  return small;
+}
+/** Windows는 바로가기 그림을 파일 이름으로 기억하므로 그림마다 다른 이름의 .ico를 만든다 */
+function dressLinks() {
+  if (!app.isPackaged || app.commandLine.hasSwitch('user-data-dir')) return; // 점검용 실행이 실제 바로가기를 건드리지 않게
+  try {
+    let icon = process.execPath; const olds = fs.readdirSync(DIR).filter(f => /^icon-[0-9a-f]{8}\.ico$/.test(f));
+    if (iconFile() === OWN) {
+      const png = fs.readFileSync(OWN), full = nativeImage.createFromBuffer(png); icon = path.join(DIR, `icon-${crypto.createHash('sha1').update(png).digest('hex').slice(0, 8)}.ico`);
+      if (!fs.existsSync(icon)) fs.writeFileSync(icon, Shortcut.ico([16, 24, 32, 48, 256].map(n => [n, full.resize({ width: n, height: n, quality: 'best' }).toPNG()])));
+    }
+    Shortcut.dress(shell, Shortcut.places(app), process.execPath, icon);
+    for (const f of olds) if (path.join(DIR, f) !== icon) fs.rmSync(path.join(DIR, f), { force: true });
+  } catch (e) { console.error('shortcut icon failed', e.message); }
+}
+function setIcon(url) {
+  let png = null;
+  if (typeof url === 'string' && url.startsWith('data:image/png;base64,') && url.length < 2e6) { png = Buffer.from(url.slice(22), 'base64'); if (nativeImage.createFromBuffer(png).isEmpty()) return; }
+  const had = fs.existsSync(OWN); if (!png && !had) return;
+  try { if (!png) fs.rmSync(OWN, { force: true }); else if (!had || !fs.readFileSync(OWN).equals(png)) fs.writeFileSync(OWN, png); } catch (e) { console.error('icon save failed', e.message); return; }
+  win.setIcon(nativeImage.createFromPath(iconFile())); if (tray) tray.setImage(trayImage()); dressLinks();
+}
+
 /* ───────── 창 ───────── */
 const prefs = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' };
 function lockDown(w) {
@@ -55,7 +86,7 @@ function lockDown(w) {
 }
 function createMain(show) {
   win = new BrowserWindow({
-    width: 1340, height: 900, minWidth: 940, minHeight: 640, show: false, backgroundColor: '#f2f2f7', icon: ICON, title: '혜주어리',
+    width: 1340, height: 900, minWidth: 940, minHeight: 640, show: false, backgroundColor: '#f2f2f7', icon: iconFile(), title: '혜주어리',
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#f2f2f7', symbolColor: '#3a3a3c', height: 52 }, webPreferences: prefs
   });
   lockDown(win); win.setMenu(null);
@@ -100,7 +131,7 @@ function say(msg) {
   const out = { ...msg, silent: quiet || msg.silent };
   if (petReady) pet.webContents.send('say', out); else waiting.push(out);
   if (msg.item && (s.notify || !s.pet) && Notification.isSupported()) {
-    const n = new Notification({ title: '혜주어리', body: Core.message(msg.item, Date.now(), store.settings.name), silent: true, icon: ICON });
+    const n = new Notification({ title: '혜주어리', body: Core.message(msg.item, Date.now(), store.settings.name), silent: true, icon: iconFile() });
     n.on('click', () => openMain('open-day', msg.item.occ)); n.show();
   }
 }
@@ -119,7 +150,7 @@ function stopWalk() { if (walk) { clearTimeout(walk.wait); clearInterval(walk.mo
 /** 일어설 시간을 준 다음 걷고, 도착하면 앉는다. asked는 메뉴에서 시킨 산책 */
 function startWalk(asked) {
   const s = store.settings;
-  if (gone() || !s.pet || !s.anim || (!s.petWalk && !asked) || busy || drag || walk || !petReady || !pet.isVisible()) return;
+  if (gone() || !s.pet || s.petKind === 'icon' || !s.anim || (!s.petWalk && !asked) || busy || drag || walk || !petReady || !pet.isVisible()) return;
   const b = pet.getBounds(), far = 140 + Math.random() * 200, reach = d => clampPet(b.x + d * far, b.y).x;
   let dir = Math.random() < .5 ? -1 : 1; if (Math.abs(reach(dir) - b.x) < 80) dir = -dir; // 벽 앞이면 돌아선다
   const goal = reach(dir); if (Math.abs(goal - b.x) < 30) return;
@@ -166,7 +197,7 @@ function applySettings(prev) {
   for (const w of [win, pet]) w.webContents.send('settings', s);
   if (!prev || prev.pet !== s.pet || prev.onboarded !== s.onboarded) showPet();
   if (prev && prev.petSize !== s.petSize) { const b = pet.getBounds(), d = petDims(); placePet(b.x + (b.width - d.width) / 2, b.y + b.height - d.height); }
-  if (!s.anim || !s.petWalk) stopWalk();
+  if (!s.anim || !s.petWalk || s.petKind === 'icon') stopWalk();
   if (prev && prev.nudge !== s.nudge) lastNudge = Date.now();
   if (prev && prev.autoStart !== s.autoStart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: s.autoStart, args: ['--hidden'] });
 }
@@ -228,7 +259,7 @@ ipcMain.handle('backup:apply', () => {
   } catch (e) { console.error('restore failed', e.message); return { error: '되돌리지 못했어요. 지금 내용은 그대로예요' }; }
   const prev = store.settings, { settings, ...rest } = pending.data; pending = null; restoring = true;
   // 펫 자리와 자동 실행은 이 컴퓨터의 것을 그대로 쓴다
-  Object.assign(store, rest, { snoozes: [], settings: { ...Core.DEFAULTS, ...settings, petPos: prev.petPos, autoStart: prev.autoStart, onboarded: true } });
+  Object.assign(store, rest, { snoozes: [], settings: migrate({ ...Core.DEFAULTS, ...settings, petPos: prev.petPos, autoStart: prev.autoStart, onboarded: true }) });
   flush(); applySettings(prev);
   win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', '백업한 내용으로 되돌렸어요'), 600));
   win.webContents.reload(); return { ok: true };
@@ -255,6 +286,7 @@ ipcMain.handle('sticker:add', (_e, name, bytes) => {
 const safeFile = f => /^[0-9a-f-]{36}\.\w{3,4}$/.test(f);
 ipcMain.on('sticker:remove', (_e, f) => { if (safeFile(f)) fs.rm(path.join(STICKERS, f), { force: true }, () => {}); });
 ipcMain.on('win:titlebar', (_e, color, symbolColor) => { try { win.setTitleBarOverlay({ color, symbolColor, height: 52 }); } catch {} });
+ipcMain.on('icon:set', (_e, url) => setIcon(url));
 ipcMain.on('pet:ready', () => { petReady = true; showPet(); waiting.forEach(m => pet.webContents.send('say', m)); waiting = []; });
 ipcMain.on('pet:hit', (_e, hit) => { if (hit) stopWalk(); if (!drag) pet.setIgnoreMouseEvents(!hit, { forward: true }); });
 ipcMain.on('pet:drag', (_e, d) => dragPet(d));
@@ -282,9 +314,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(p === 'local-fonts'));
   session.defaultSession.setPermissionCheckHandler((_w, p) => p === 'local-fonts');
   createMain(!process.argv.includes('--hidden')); createPet(); createMenu();
-  const small = nativeImage.createEmpty(), full = nativeImage.createFromPath(ICON);
-  for (const f of [1, 1.25, 1.5, 2, 3]) small.addRepresentation({ scaleFactor: f, buffer: full.resize({ width: 16 * f, height: 16 * f, quality: 'best' }).toPNG() });
-  tray = new Tray(small);
+  tray = new Tray(trayImage());
   tray.setToolTip('혜주어리'); tray.on('click', () => openMain()); tray.on('right-click', openMenu);
   setTimeout(() => { if (store.settings.greet && store.settings.onboarded && !Core.inQuiet(store.settings.quiet, Date.now())) greet(); tick(); }, 3500);
   setInterval(tick, 10000); setInterval(() => startWalk(false), 25000);

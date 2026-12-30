@@ -1,6 +1,6 @@
 api.onToast(toast);
 (async () => {
-  S = await api.load(); S.settings = { ...Core.DEFAULTS, ...S.settings };
+  S = await api.load(); S.settings = { ...Core.DEFAULTS, ...S.settings }; syncIcon();
   const now = new Date(); View.year = now.getFullYear(); View.month = now.getMonth();
   $('#prev').innerHTML = I.left; $('#next').innerHTML = I.right; $('#gear').innerHTML = I.gear; $('#add').innerHTML = I.plus; $('#deco').innerHTML = I.brush + '꾸미기';
   $('#prev').onclick = () => go(View.year, View.month - 1); $('#next').onclick = () => go(View.year, View.month + 1);

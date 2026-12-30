@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   openBackup: () => ipcRenderer.invoke('backup:open'),
   applyBackup: () => ipcRenderer.invoke('backup:apply'),
   onToast: fn => on('toast', fn),
+  setIcon: png => ipcRenderer.send('icon:set', png),
   say: (text, mood) => ipcRenderer.send('pet:say', text, mood),
   testAlert: () => ipcRenderer.send('pet:test'),
   titlebar: (color, symbol) => ipcRenderer.send('win:titlebar', color, symbol),

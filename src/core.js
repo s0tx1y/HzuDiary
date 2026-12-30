@@ -163,7 +163,7 @@
     v: 0, name: '', onboarded: false, theme: 'auto', custom: { panel: '#fdece6', a: '#f9c4c4', b: '#fff8d2', bottom: '#b1dbcf', accent: '#e8837f' },
     ratio: '16:10', weekStart: 0, holidays: true, font: 'Pretendard', textSize: 1, snap: true,
     anim: true, sound: true, volume: 0.4, chime: 'bell',
-    pet: true, petKind: 'rabbit', petSize: 1, petWalk: true, petPos: null,
+    pet: true, icon: 'pink', iconImg: '', petKind: 'icon', petSize: 1, petWalk: true, petPos: null,
     nudge: 60, greet: true, quiet: { on: true, from: '22:00', to: '08:00' }, notify: false, autoStart: false
   };
   return { MIN, DAY, ymd, parse, addDays, diffDays, startsOn, occurrenceOn, eventsOn, isDone, startTime, clock, span, call, message, voice, dueAlerts, todayLeft, digest, inQuiet, monthGrid, holidays, holidayOn, DEFAULTS };

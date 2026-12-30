@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s), body = document.body, bubble = $('#bub
 let S = null, cur = null, queue = [], hideT, hopT, downAt = null, moved = false, hit = false, clickT;
 
 function apply(s) {
-  if (!S || S.petKind !== s.petKind) petEl.innerHTML = Art.pet(s.petKind);
+  if (!S || ['petKind', 'icon', 'iconImg'].some(k => S[k] !== s[k])) petEl.innerHTML = Art.pet(s.petKind, s);
   S = s; body.classList.toggle('still', !s.anim);
   body.style.setProperty('--pet', `${Math.round(110 * s.petSize)}px`);
   const t = Art.themeOf(s, new Date().getMonth() + 1);

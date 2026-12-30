@@ -103,7 +103,7 @@ function heroPop(el) {
     const y = list.scrollTop;
     list.replaceChildren(...[
       S.myStickers.length && ['내 이미지', S.myStickers.map(m => { const b = cell('f:' + m.file, '내 이미지', {}); b.append(h('img', { src: `sticker://f/${m.file}`, alt: '', draggable: false })); return b; })],
-      ['마스코트', [...Object.keys(Art.PETS), 'snowman'].map(k => cell('p:' + k, `${k} 캐릭터`, { html: Art.pet(k) }))],
+      ['마스코트', [...Object.keys(Art.PETS).filter(k => k !== 'icon'), 'snowman'].map(k => cell('p:' + k, `${k} 캐릭터`, { html: Art.pet(k) }))],
       ...Art.CATS.filter(([n]) => HERO.includes(n)).map(([n, ids]) => [n, ids.map(id => cell('s:' + id, `${id} 그림`, { html: Art.sticker(id) }))])
     ].filter(Boolean).flatMap(([n, b]) => [h('div', { className: 'cat' }, n), h('div', { className: 'hero-grid' }, b)]));
     foot.replaceChildren(h('div', { className: 'row sp' }, h('span', {}, '모든 달에 쓰기'), toggle(all(), on => setPic(p => { if (on) p.all = now(); else { p[monthKey()] = p.all; delete p.all; } }), '모든 달에 쓰기')),
